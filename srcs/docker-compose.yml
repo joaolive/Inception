@@ -1,0 +1,86 @@
+services:
+  mariadb:
+    build:
+      context: ./requirements/mariadb
+    container_name: mariadb
+    restart: always
+    env_file: .env
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - inception_network
+
+  phpmyadmin:
+    image: phpmyadmin
+    restart: always
+    ports:
+      - 8080:80
+    env_file: .env
+    depends_on:
+      - mariadb
+    networks:
+      - inception_network
+
+  wordpress:
+    build:
+      context: ./requirements/wordpress
+    container_name: wordpress
+    restart: always
+    env_file: .env
+    volumes:
+      - wordpress_data:/wp
+    networks:
+      - inception_network
+    depends_on:
+      - mariadb
+
+  nginx:
+    build:
+      context: ./requirements/nginx
+    container_name: nginx
+    restart: always
+    env_file: .env
+    ports:
+      - "443:443"
+    volumes:
+      - wordpress_data:/wp
+    networks:
+      - inception_network
+    depends_on:
+      - wordpress
+
+  retroassembly:
+    image: arianrhodsandlot/retroassembly
+    container_name: retroassembly
+    ports: [8000:8000]
+    volumes:
+      - retroassembly_data:/app/data
+    restart: unless-stopped
+    networks:
+      - inception_network
+
+volumes:
+  mariadb_data:
+    driver: local
+    driver_opts:
+      type: none
+      device: /home/joaolive/data/mariadb
+      o: bind
+  wordpress_data:
+    driver: local
+    driver_opts:
+      type: none
+      device: /home/joaolive/data/wordpress
+      o: bind
+  retroassembly_data:
+    driver: local
+    driver_opts:
+      type: none
+      device: /home/joaolive/data/retroassembly
+      o: bind
+
+networks:
+  inception_network:
+    name: inception_network
+    driver: bridge
+

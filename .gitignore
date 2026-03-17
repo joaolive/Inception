@@ -1,0 +1,11 @@
+# Inception project Gitignore
+.env
+# Object files, logs, and temp
+*.log
+*.tmp
+*.swp
+*~
+# Docker volumes / local data
+/data/
+# subject folder
+subjects/
